@@ -1,6 +1,10 @@
-import type { TRPCRouterRecord } from "@trpc/server";
+import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
+import { eq } from "drizzle-orm";
+import z from "zod";
 import itemsJson from "@/data/craftables.json";
-import type { Craftable } from "@/types";
+import { db } from "@/db";
+import { craftPlans } from "@/db/schema";
+import type { Craftable, SelectedCraftable } from "@/types";
 import { createTRPCRouter, publicProcedure } from "./init";
 
 const excludedCategories = [
@@ -50,6 +54,31 @@ const resourceCalculatorRouter = {
 
 		return data;
 	}),
+
+	getCraftPlan: publicProcedure
+		.input(
+			z.object({
+				craftPlanId: z.ulid(),
+			}),
+		)
+		.query(async ({ input }) => {
+			const { craftPlanId } = input;
+
+			const craftPlan = await db.query.craftPlans.findFirst({
+				where: eq(craftPlans.id, craftPlanId),
+			});
+
+			if (!craftPlan) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: `Craft Plan with ID ${craftPlanId} not found`,
+				});
+			}
+
+			const craftable = craftPlan.items as SelectedCraftable[];
+
+			return craftable;
+		}),
 } satisfies TRPCRouterRecord;
 
 export const trpcRouter = createTRPCRouter({

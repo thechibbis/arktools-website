@@ -8,6 +8,7 @@ import {
 	ItemTitle,
 } from "@/components/ui/item";
 import type { CraftableResource } from "@/types";
+import { ButtonGroup } from "../ui/button-group";
 import { ArkItemResources } from "./ArkItemResources";
 
 interface ArkItemProps {
@@ -15,6 +16,7 @@ interface ArkItemProps {
 	iconUrl: string;
 	quantity?: number;
 	resources?: Record<string, CraftableResource>;
+	iconSize?: "sm" | "md" | "lg";
 	onAdd: () => void;
 	onSubtract: () => void;
 	onUpdateQuantity: (quantity: number) => void;
@@ -26,6 +28,7 @@ export function ArkItem({
 	iconUrl,
 	quantity,
 	resources,
+	iconSize = "md",
 	onAdd,
 	onSubtract,
 	onUpdateQuantity,
@@ -37,6 +40,12 @@ export function ArkItem({
 		}
 	};
 
+	const iconSizeClasses = {
+		sm: "size-6",
+		md: "size-7",
+		lg: "size-10",
+	};
+
 	return (
 		<Item className="p-0">
 			<ItemContent className="flex flex-col gap-2 px-4 md:flex-row md:items-center md:justify-between">
@@ -44,21 +53,23 @@ export function ArkItem({
 					<img
 						src={`https://ark.wiki.gg/images${iconUrl}`}
 						alt={name}
-						className="size-6"
+						className={iconSizeClasses[iconSize]}
 					/>
 					<div className="flex flex-col md:flex-row gap-2 md:gap-4 items-start md:items-center flex-1">
-						<ItemTitle className="text-xs font-light text-foreground/90">
-							{name}
-						</ItemTitle>
-						<ArkItemResources resources={resources} quantity={quantity} />
+						<ItemTitle className="text-xs text-foreground/90">{name}</ItemTitle>
+						<ArkItemResources
+							resources={resources}
+							quantity={quantity}
+							size="md"
+						/>
 					</div>
 				</div>
 			</ItemContent>
 			<ItemActions className="gap-2">
-				{quantity && (
-					<>
+				{quantity ? (
+					<ButtonGroup>
 						<Button
-							variant="ghost"
+							variant="default"
 							size="icon"
 							onClick={onSubtract}
 							className="h-8 w-8"
@@ -72,11 +83,25 @@ export function ArkItem({
 							onChange={handleQuantityChange}
 							className="h-8 w-16 text-xs text-center"
 						/>
-					</>
+						<Button
+							variant="default"
+							size="icon"
+							onClick={onAdd}
+							className="h-8 w-8"
+						>
+							<Plus className="h-4 w-4" />
+						</Button>
+					</ButtonGroup>
+				) : (
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={onAdd}
+						className="h-8 w-8"
+					>
+						<Plus className="h-4 w-4" />
+					</Button>
 				)}
-				<Button variant="ghost" size="icon" onClick={onAdd} className="h-8 w-8">
-					<Plus className="h-4 w-4" />
-				</Button>
 			</ItemActions>
 		</Item>
 	);

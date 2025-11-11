@@ -8,7 +8,7 @@ interface ArkItemResourcesProps {
 
 const sizeClasses = {
 	sm: { image: "size-4", text: "text-xs" },
-	md: { image: "size-6", text: "text-sm" },
+	md: { image: "size-5", text: "text-sm" },
 	lg: { image: "size-8", text: "text-base" },
 };
 

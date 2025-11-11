@@ -1,40 +1,65 @@
+import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Save, Share, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import type { CraftableResource, SelectedCraftable } from "@/types";
+import {
+	selectTotalResources,
+	useResourceCalculatorStore,
+} from "@/hooks/store/resource-calculator";
+import { useTRPC } from "@/integrations/trpc/react";
 import { ArkItem } from "./ArkItem";
 import { ArkItemResources } from "./ArkItemResources";
 
-interface CraftPlanProps {
-	items: SelectedCraftable[];
-	totalResources: Record<string, CraftableResource>;
-	onAddItem: (item: SelectedCraftable) => void;
-	onSubtractItem: (item: SelectedCraftable) => void;
-	onUpdateQuantity: (item: SelectedCraftable, quantity: number) => void;
-	onSave: () => void;
-	onShare: () => void;
-	onReset: () => void;
-}
+export function CraftPlan(props: { craft_plan_id?: string }) {
+	const items = useResourceCalculatorStore((state) => state.selectedItems);
+	const setItems = useResourceCalculatorStore((state) => state.setItems);
+	const addItem = useResourceCalculatorStore((state) => state.addItem);
+	const subItem = useResourceCalculatorStore((state) => state.subItem);
+	const updateQuantity = useResourceCalculatorStore(
+		(state) => state.updateQuantity,
+	);
+	const reset = useResourceCalculatorStore((state) => state.reset);
 
-export function CraftPlan({
-	items,
-	totalResources,
-	onAddItem,
-	onSubtractItem,
-	onUpdateQuantity,
-	onSave,
-	onShare,
-	onReset,
-}: CraftPlanProps) {
+	const trpc = useTRPC();
+
+	const {
+		data: craftPlan = [],
+		error,
+		isError,
+	} = useQuery(
+		trpc.resourceCalculator.getCraftPlan.queryOptions(
+			{
+				craftPlanId: props.craft_plan_id!,
+			},
+			{
+				enabled: !!props.craft_plan_id,
+			},
+		),
+	);
+
+	const didSet = useRef(false);
+
+	useEffect(() => {
+		if (craftPlan && !didSet.current) {
+			setItems(craftPlan);
+			didSet.current = true;
+		}
+	}, [craftPlan, setItems]);
+
+	const totalResources = selectTotalResources(
+		useResourceCalculatorStore.getState(),
+	);
+
 	const parentRef = useRef<HTMLDivElement>(null);
 
 	const rowVirtualizer = useVirtualizer({
 		count: items.length,
 		getScrollElement: () => parentRef.current,
-		estimateSize: () => 80,
+		estimateSize: () => 64,
 		overscan: 5,
 	});
 
@@ -54,7 +79,7 @@ export function CraftPlan({
 								variant="ghost"
 								size="icon"
 								className="shrink-0"
-								onClick={onSave}
+								onClick={() => {}}
 							>
 								<Save className="size-4" />
 							</Button>
@@ -63,7 +88,7 @@ export function CraftPlan({
 								variant="ghost"
 								size="icon"
 								className="shrink-0"
-								onClick={onShare}
+								onClick={() => {}}
 							>
 								<Share className="size-4 text-green-400/90" />
 							</Button>
@@ -72,7 +97,7 @@ export function CraftPlan({
 								variant="ghost"
 								size="icon"
 								className="shrink-0"
-								onClick={onReset}
+								onClick={reset}
 							>
 								<Trash2 className="size-4 text-red-400/90" />
 							</Button>
@@ -81,43 +106,48 @@ export function CraftPlan({
 				</div>
 			</CardHeader>
 
-			<CardContent ref={parentRef} className="flex-1 overflow-y-auto min-h-0">
-				<div
-					style={{
-						height: `${rowVirtualizer.getTotalSize()}px`,
-						width: "100%",
-						position: "relative",
-					}}
-				>
-					{rowVirtualizer.getVirtualItems().map((virtualItem) => {
-						const item = items[virtualItem.index];
-						return (
-							<div
-								key={virtualItem.key}
-								style={{
-									position: "absolute",
-									top: 0,
-									left: 0,
-									width: "100%",
-									transform: `translateY(${virtualItem.start}px)`,
-								}}
-							>
-								<ArkItem
-									name={item.name}
-									iconUrl={item.icon_url}
-									quantity={item.quantity}
-									resources={item.resources}
-									onAdd={() => onAddItem(item)}
-									onSubtract={() => onSubtractItem(item)}
-									onUpdateQuantity={(newQuantity) =>
-										onUpdateQuantity(item, newQuantity)
-									}
-								/>
-								<Separator className="bg-border/50 my-2" />
-							</div>
-						);
-					})}
-				</div>
+			<CardContent className="flex-1 px-4 min-h-0">
+				<ScrollArea className="h-full">
+					<div ref={parentRef} className="h-full overflow-y-auto">
+						<div
+							style={{
+								height: `${rowVirtualizer.getTotalSize()}px`,
+								width: "100%",
+								position: "relative",
+							}}
+						>
+							{rowVirtualizer.getVirtualItems().map((virtualItem) => {
+								const item = items[virtualItem.index];
+								return (
+									<div
+										key={virtualItem.key}
+										style={{
+											position: "absolute",
+											top: 0,
+											left: 0,
+											width: "100%",
+											transform: `translateY(${virtualItem.start}px)`,
+										}}
+									>
+										<ArkItem
+											iconSize="md"
+											name={item.name}
+											iconUrl={item.icon_url}
+											quantity={item.quantity}
+											resources={item.resources}
+											onAdd={() => addItem(item)}
+											onSubtract={() => subItem(item)}
+											onUpdateQuantity={(newQuantity) =>
+												updateQuantity(item, newQuantity)
+											}
+										/>
+										<Separator className="bg-border/50 my-2" />
+									</div>
+								);
+							})}
+						</div>
+					</div>
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

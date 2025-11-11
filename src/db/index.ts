@@ -8,6 +8,8 @@ import * as schema from "./schema.ts";
 config();
 
 const pool = new Pool({
-	connectionString: process.env.DATABASE_URL || "postgresql://localhost:5432/postgres",
+	connectionString:
+		process.env.DATABASE_URL || "postgresql://localhost:5432/postgres",
 });
+
 export const db = drizzle(pool, { schema });
