@@ -108,7 +108,7 @@ export function CraftPlan(props: { craft_plan_id?: string }) {
 
 			<CardContent className="flex-1 px-4 min-h-0">
 				<ScrollArea className="h-full">
-					<div ref={parentRef} className="h-full overflow-y-auto">
+					<div ref={parentRef} className="h-full overflow-y-auto px-4">
 						<div
 							style={{
 								height: `${rowVirtualizer.getTotalSize()}px`,

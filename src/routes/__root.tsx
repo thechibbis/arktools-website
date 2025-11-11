@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
+import { Toaster } from "@/components/ui/sonner";
 import type { TRPCRouter } from "@/integrations/trpc/router";
 import { ThemeProvider } from "../components/global/theme-provider";
 import Header from "../components/Header";
@@ -68,6 +69,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				>
 					<Header />
 					{children}
+					<Toaster />
 					<TanStackDevtools
 						config={{
 							position: "bottom-right",

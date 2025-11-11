@@ -1,5 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useRef } from "react";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,6 +21,11 @@ export function CraftableList({
 }: CraftableListProps) {
 	const addItem = useResourceCalculatorStore((state) => state.addItem);
 	const parentRef = useRef<HTMLDivElement>(null);
+
+	function wrappedAddItem(item: Craftable) {
+		addItem(item);
+		toast.success(`Added ${item.name} to craft plan`);
+	}
 
 	const rowVirtualizer = useVirtualizer({
 		count: items.length,
@@ -68,7 +74,7 @@ export function CraftableList({
 										<ArkItem
 											name={item.name}
 											iconUrl={item.icon_url}
-											onAdd={() => addItem(item)}
+											onAdd={() => wrappedAddItem(item)}
 											onSubtract={() => {}}
 											onUpdateQuantity={() => {}}
 											iconSize="sm"
